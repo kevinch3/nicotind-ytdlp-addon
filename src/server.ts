@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { YTDLP_MANIFEST } from "./manifest.js";
 import type { JobStore } from "./job-store.js";
 import type { CookieStore } from "./cookies.js";
+import type { StatusRow } from "./build-info.js";
 
 /** What core may change over `PUT config` (the manifest's configFields). */
 export interface AddonSettings {
@@ -13,6 +14,8 @@ export interface ServerDeps {
   jobs: JobStore;
   cookies?: CookieStore;
   settings?: AddonSettings;
+  /** Build and yt-dlp rows for the status panel (build-info.ts). */
+  build?: StatusRow[];
 }
 
 /**
@@ -38,11 +41,12 @@ export function createServer(deps: ServerDeps): Hono {
   });
 
   app.get("/addon/v1/status", (c) =>
-    c.json(
-      deps.cookies
+    c.json([
+      ...(deps.cookies
         ? [{ key: "cookies", label: "YouTube cookies", value: deps.cookies.describe() }]
-        : [],
-    ),
+        : []),
+      ...(deps.build ?? []),
+    ]),
   );
 
   // Core pushes its stored config on every (re-)init and on each save. It used

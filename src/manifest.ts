@@ -39,7 +39,11 @@ export const YTDLP_MANIFEST = {
       help: "Leave blank for the best available audio.",
     },
   ],
-  statusFields: [{ key: "cookies", label: "YouTube cookies" }],
+  statusFields: [
+    { key: "cookies", label: "YouTube cookies" },
+    { key: "build", label: "Build" },
+    { key: "ytdlp", label: "yt-dlp" },
+  ],
   compliance: {
     disclaimer:
       "yt-dlp downloads from third-party sites. You are responsible for complying with each " +
