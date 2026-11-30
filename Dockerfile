@@ -44,6 +44,11 @@ ENV YTDLP_ADDON_BINARY=yt-dlp \
 
 EXPOSE 8586
 
+# Last, so a new commit does not invalidate the layers above. Shown on the
+# Plugins page status panel (src/build-info.ts).
+ARG ADDON_BUILD_COMMIT=""
+ENV ADDON_BUILD_COMMIT=${ADDON_BUILD_COMMIT}
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
   CMD curl -fsS "http://127.0.0.1:${YTDLP_ADDON_PORT}/addon/v1/health" | grep -q '"ok":true' || exit 1
 

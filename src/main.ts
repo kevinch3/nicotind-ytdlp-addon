@@ -3,6 +3,7 @@ import { prepareDirs, resolveDirs } from "./paths.js";
 import { listenAddress } from "./listen.js";
 import { JobStore } from "./job-store.js";
 import { createServer, type AddonSettings } from "./server.js";
+import { buildRows, probeVersion } from "./build-info.js";
 import { CookieStore } from "./cookies.js";
 import { jsRuntimeFor, type YtdlpConfig } from "./resolve.js";
 import { spawnSync } from "node:child_process";
@@ -54,7 +55,8 @@ const { hostname, port } = listenAddress(process.env);
 // Persist the job ledger under the addon's data volume so a restart reports
 // in-flight downloads as failed rather than forgetting them (issue #515).
 const jobs = new JobStore(stagingBase, config, {}, join(dirs.dataDir, "jobs.db"));
-const app = createServer({ token, jobs, cookies, settings });
+const build = buildRows(process.env, probeVersion(process.env.YTDLP_ADDON_BINARY ?? "yt-dlp"));
+const app = createServer({ token, jobs, cookies, settings, build });
 
 // Bun.serve, not a default export: the default-export form prints Bun's
 // "Started development server" banner, which reads wrong in production.

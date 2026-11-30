@@ -20,7 +20,7 @@ function spawnOneFile() {
   });
 }
 
-function makeApp(spawn = spawnOneFile()) {
+function makeApp(spawn = spawnOneFile(), extra: Partial<Parameters<typeof createServer>[0]> = {}) {
   const stage = join(tmpdir(), `yts-${process.pid}-${Date.now()}`);
   const jobs = new JobStore(
     stage,
@@ -29,7 +29,7 @@ function makeApp(spawn = spawnOneFile()) {
     ":memory:",
     () => {},
   );
-  return createServer({ token: TOKEN, jobs });
+  return createServer({ token: TOKEN, jobs, ...extra });
 }
 
 const auth = { Authorization: `Bearer ${TOKEN}` };
@@ -178,6 +178,15 @@ describe("PUT config (NicotinD #2068: it used to be acknowledged and dropped)", 
     expect(rows).toEqual([
       { key: "cookies", label: "YouTube cookies", value: "1 YouTube cookies (1 total), pasted in Settings" },
     ]);
+  });
+
+  it("appends the build rows after the cookie row", async () => {
+    const build = [{ key: "build", label: "Build", value: "79c6d52" }];
+    const app = makeApp(undefined, { build });
+    const rows = (await (await app.request("/addon/v1/status", { headers: auth })).json()) as {
+      key: string;
+    }[];
+    expect(rows.map((r) => r.key)).toEqual(["build"]);
   });
 
   it("declares the cookies field as a write-only multiline secret with help text", async () => {

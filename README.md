@@ -81,8 +81,19 @@ docker run -d --name ytdlp-addon \
   -v /srv/ytdlp-addon:/data \
   -e YTDLP_ADDON_TOKEN=<a-long-random-secret> \
   -e POT_PROVIDER_URL=http://bgutil-provider:4416 \
-  ghcr.io/kevinch3/nicotind-ytdlp-addon:latest
+  ghcr.io/kevinch3/nicotind-ytdlp-addon:edge
 ```
+
+Tags: **`:edge`** is every build of `main` (what NicotinD core runs), **`:release`** is the newest
+`v*` tag from now on, and `:X.Y.Z` holds one. CI rebuilds `:edge` every Monday when PyPI has a newer
+yt-dlp, so YouTube fixes ship without a code change. The yt-dlp inside any image is on its label:
+
+```bash
+docker image inspect ghcr.io/kevinch3/nicotind-ytdlp-addon:edge \
+  --format '{{ index .Config.Labels "org.nicotind.ytdlp.version" }}'
+```
+
+`:latest` still follows `main` for compose files that predate these tags, and will be dropped.
 
 Then in NicotinD → **Extensions → Add addon**, register `http://<host>:8586` with the same token.
 
